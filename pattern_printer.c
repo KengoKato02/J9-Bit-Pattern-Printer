@@ -6,10 +6,6 @@ Date: 11/12/2026
 The purpose of this program is to answer question J9 in Appendix J of 
 "Computer Architecture" by __ et al.
 
-In my document write up I have walked through the manual conversion from
-floats to binary to bit representation between both 32 point single 
-precision and 64 bit double precision, which we was done by hand. 
-
 Eg. 5.75 -> 101.11(base 2) -> 1.0111(base 2) x 2^2
 Exponential Bias over Single Precision states: e + 127 = 2 + 127 = 129
 Binary Conversion: 129 = 128 + 1 = 10000001(base 2)
@@ -17,8 +13,7 @@ With s = 0 for positive sign, f = 0111, and e = 2 we saw how to obtain the
 32-bit single precision format which comes down to:
 0 | 0111000 | 10000001000000000000000
 
-The purpose of my program here is to demonstrate this using C programmatically
-by answering question J.9: "Write a program that prints out the bit patterns used to represent
+J.9 states: "Write a program that prints out the bit patterns used to represent
 floating-point numbers on your favorite computer. What bit pattern is used for
 NaN?""
 */
