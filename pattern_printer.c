@@ -18,15 +18,58 @@ With s = 0 for positive sign, f = 0111, and e = 2 we saw how to obtain the
 0 | 0111000 | 10000001000000000000000
 
 The purpose of my program here is to demonstrate this using C programmatically
+by answering question J.9: "Write a program that prints out the bit patterns used to represent
+floating-point numbers on your favorite computer. What bit pattern is used for
+NaN?""
 */
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <limits.h>
+#include <math.h>
+#include <stddef.h>
 
-int main(void) {
- float test_float = 99999999999999999.98127392837593847502384750932847590328475093284750982370458;
- size_t temp_foo = sizeof(test_float);
- printf("%zu\n", temp_foo);
 
- // return 0; // Exit code: success
+// Function to simply loop over each byte and print the 
+void print_object_bits(const void *object, size_t byte_count)
+{
+ // const signed char *single_precision_bytes = object;     // signed uses -127 to 127
+ const unsigned char *bytes = object;   // unsigned uses 0 to 255
+
+ for (size_t i = 0; i < byte_count; ++i) {
+  // TODO: Loop over the bytes in the passed object and extract each bit
+
+  // We have 8 bits in 1 byte. E.g. 32-bits SP -> 4 bytes of 8 bits each
+  // CHAR_BIT is from <limits.h> gives us the number of bits in one C byte.
+  for (int bit = CHAR_BIT - 1; bit >= 0; --bit) {
+   unsigned int bit_value = (bytes[i] >> bit) & 1u;
+
+   if (bit_value == 0){
+    putchar('0');
+   } else {
+    putchar('1');
+   }
+  }
+  
+  
+ }
+
+ putchar('\n');
+}
+
+int main(void){
+ float single_precision = 5.75f;   // 32-bits
+ double double_precision = 5.75;   // 64-bits
+ float not_number = NAN;           // 32-bits NaN
+
+ printf("float (%zu bytes): ", sizeof single_precision);
+ print_object_bits(&single_precision, sizeof single_precision);
+
+ printf("double (%zu bytes): ", sizeof double_precision);
+ print_object_bits(&double_precision, sizeof double_precision);
+
+ printf("NaN (%zu bytes): ", sizeof not_number);
+ print_object_bits(&not_number, sizeof not_number);
+
+ return 0;
 }
