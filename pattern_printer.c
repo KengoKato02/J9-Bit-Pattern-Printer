@@ -11,60 +11,69 @@ Exponential Bias over Single Precision states: e + 127 = 2 + 127 = 129
 Binary Conversion: 129 = 128 + 1 = 10000001(base 2)
 With s = 0 for positive sign, f = 0111, and e = 2 we saw how to obtain the 
 32-bit single precision format which comes down to:
-0 | 0111000 | 10000001000000000000000
+0 | 10000001 | 01110000000000000000000
 
 J.9 states: "Write a program that prints out the bit patterns used to represent
 floating-point numbers on your favorite computer. What bit pattern is used for
-NaN?""
+NaN?"
 */
 
-#include <stdlib.h>
-#include <stdio.h>
-#include <limits.h>
+#include <inttypes.h>
 #include <math.h>
-#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
 
+// Assume IEEE 754 binary32 and binary64 with the same byte order as integers.
+_Static_assert(sizeof(float) == sizeof(uint32_t), "Expected a 32-bit float");
+_Static_assert(sizeof(double) == sizeof(uint64_t), "Expected a 64-bit double");
 
-// Function to simply loop over each byte and print the 
-void print_object_bits(const void *object, size_t byte_count)
+// Type Casting for float to bits conversion
+uint64_t float_to_u64(float x)
 {
- // const signed char *single_precision_bytes = object;     // signed uses -127 to 127
- const unsigned char *bytes = object;   // unsigned uses 0 to 255
+ uint32_t *p;
+ p = (uint32_t *)(&x);
+ return (uint64_t)*p;
+}
 
- for (size_t i = 0; i < byte_count; ++i) {
-  // TODO: Loop over the bytes in the passed object and extract each bit
+uint64_t double_to_u64(double x)
+{
+ uint64_t *p;
+ p = (uint64_t *)(&x);
+ return *p;
+}
 
-  // We have 8 bits in 1 byte. E.g. 32-bits SP -> 4 bytes of 8 bits each
-  // CHAR_BIT is from <limits.h> gives us the number of bits in one C byte.
-  for (int bit = CHAR_BIT - 1; bit >= 0; --bit) {
-   unsigned int bit_value = (bytes[i] >> bit) & 1u;
-
-   if (bit_value == 0){
-    putchar('0');
-   } else {
-    putchar('1');
-   }
+// Print sign | exponent | fraction, starting with the most significant bit.
+static void print_bits(uint64_t bits, int width, int fraction_bits)
+{
+ for (int i = width - 1; i >= 0; --i) {
+  putchar(((bits >> i) & 1u) ? '1' : '0');
+  if (i == width - 1 || i == fraction_bits) {
+   printf(" | ");
   }
-  
-  
  }
 
  putchar('\n');
 }
 
-int main(void){
- float single_precision = 5.75f;   // 32-bits
- double double_precision = 5.75;   // 64-bits
- float not_number = NAN;           // 32-bits NaN
+void print_single_precision_bit_pattern(float x)
+{
+ uint32_t bits = (uint32_t)float_to_u64(x);
+ printf("float  %g | Hex: 0x%08" PRIX32 " | Bits: ", x, bits);
+ print_bits(bits, 32, 23);
+}
 
- printf("float (%zu bytes): ", sizeof single_precision);
- print_object_bits(&single_precision, sizeof single_precision);
+void print_double_precision_bit_pattern(double x)
+{
+ uint64_t bits = double_to_u64(x);
+ printf("double %g | Hex: 0x%016" PRIX64 " | Bits: ", x, bits);
+ print_bits(bits, 64, 52);
+}
 
- printf("double (%zu bytes): ", sizeof double_precision);
- print_object_bits(&double_precision, sizeof double_precision);
-
- printf("NaN (%zu bytes): ", sizeof not_number);
- print_object_bits(&not_number, sizeof not_number);
-
+int main(void)
+{
+ print_single_precision_bit_pattern(5.75f);
+ print_double_precision_bit_pattern(5.75);
+ print_single_precision_bit_pattern(NAN);
+ print_double_precision_bit_pattern(NAN);
  return 0;
 }
