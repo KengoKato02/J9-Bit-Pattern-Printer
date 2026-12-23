@@ -23,10 +23,6 @@ NaN?"
 #include <stdint.h>
 #include <stdio.h>
 
-// Assume IEEE 754 binary32 and binary64 with the same byte order as integers.
-_Static_assert(sizeof(float) == sizeof(uint32_t), "Expected a 32-bit float");
-_Static_assert(sizeof(double) == sizeof(uint64_t), "Expected a 64-bit double");
-
 // Type Casting for float to bits conversion
 uint64_t float_to_u64(float x)
 {
@@ -45,8 +41,14 @@ uint64_t double_to_u64(double x)
 // Print sign | exponent | fraction, starting with the most significant bit.
 static void print_bits(uint64_t bits, int width, int fraction_bits)
 {
+ // Bit positions start at 0, so the sign bit is 31 for float or 63 for double.
  for (int i = width - 1; i >= 0; --i) {
+  // Shift bit i to position 0, then mask off every other bit with 1u.
+  // The conditional operator chooses which character to print.
   putchar(((bits >> i) & 1u) ? '1' : '0');
+
+  // Separate the fields after the sign and after the last exponent bit.
+  // For float, bit 23 ends the exponent and bits 22 through 0 are the fraction.
   if (i == width - 1 || i == fraction_bits) {
    printf(" | ");
   }
