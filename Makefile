@@ -13,3 +13,11 @@ run: $(TARGET)
 
 clean:
 	rm -f $(TARGET)
+
+.PHONY: water
+
+foo: foo.c
+	$(CC) -std=c11 -Wall -Wextra -pedantic -O3 $< -o $@ $$(pkg-config --cflags --libs fftw3) -lm
+
+water: foo
+	MPLBACKEND=Agg ./foo

@@ -75,5 +75,4 @@ int main(void)
  print_double_precision_bit_pattern(5.75);
  print_single_precision_bit_pattern(NAN);
  print_double_precision_bit_pattern(NAN);
- return 0;
 }
