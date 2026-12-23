@@ -18,7 +18,6 @@ floating-point numbers on your favorite computer. What bit pattern is used for
 NaN?"
 */
 
-#include <inttypes.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -49,8 +48,10 @@ static void print_bits(uint64_t bits, int width, int fraction_bits)
 
   // Separate the fields after the sign and after the last exponent bit.
   // For float, bit 23 ends the exponent and bits 22 through 0 are the fraction.
-  if (i == width - 1 || i == fraction_bits) {
-   printf(" | ");
+  if (i == width - 1) {
+   printf("    | ");
+  } else if (i == fraction_bits) {
+   printf(width == 32 ? "    | " : " | ");
   }
  }
 
@@ -60,19 +61,20 @@ static void print_bits(uint64_t bits, int width, int fraction_bits)
 void print_single_precision_bit_pattern(float x)
 {
  uint32_t bits = (uint32_t)float_to_u64(x);
- printf("float  %g | Hex: 0x%08" PRIX32 " | Bits: ", x, bits);
+ printf("float  | %-5g | ", x);
  print_bits(bits, 32, 23);
 }
 
 void print_double_precision_bit_pattern(double x)
 {
  uint64_t bits = double_to_u64(x);
- printf("double %g | Hex: 0x%016" PRIX64 " | Bits: ", x, bits);
+ printf("double | %-5g | ", x);
  print_bits(bits, 64, 52);
 }
 
 int main(void)
 {
+ puts("Type   | Value | Sign | Exponent    | Fraction");
  print_single_precision_bit_pattern(5.75f);
  print_double_precision_bit_pattern(5.75);
  print_single_precision_bit_pattern(NAN);

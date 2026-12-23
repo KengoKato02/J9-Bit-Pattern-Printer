@@ -4,7 +4,7 @@ KATO Kengo (加藤健吾)
 
 ## Introduction
 
-This C program prints the bit patterns for 5.75 and NaN in single and double precision. It shows each value in hexadecimal and groups the binary digits into sign, exponent, and fraction fields.
+This C program prints the bit patterns for 5.75 and NaN in single and double precision. It groups the bits into sign, exponent, and fraction fields.
 
 ## How to clean, compile, and run
 
